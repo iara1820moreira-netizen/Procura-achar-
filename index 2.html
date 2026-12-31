@@ -1,0 +1,382 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000308">
+<title>PROCURA ACHAR | Pesquisa em fontes públicas</title>
+<meta name="description" content="Pesquisa referências públicas em fontes abertas, com links verificáveis.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'unsafe-inline'; img-src https: data:; connect-src https:; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='42' cy='42' r='28' fill='none' stroke='%232878ff' stroke-width='12'/%3E%3Cpath d='M62 62l28 28' stroke='%232878ff' stroke-width='12'/%3E%3C/svg%3E">
+<style>
+:root{color-scheme:dark;--bg:#000308;--painel:#07101f;--linha:#17335f;--azul:#2878ff;--claro:#7fc4ff;--txt:#eaf2ff;--fraco:#93a8c9}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(circle at 50% -10%,#0b2555,var(--bg) 55%) fixed,var(--bg);color:var(--txt);font:16px/1.5 system-ui,-apple-system,sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+main,header,footer{max-width:920px;margin:auto;padding:16px}
+h1{font-size:clamp(2rem,9vw,4rem);line-height:1;margin:24px 0 8px;letter-spacing:-.03em;font-stretch:condensed}
+h2{font-size:1.15rem;margin:28px 0 8px}
+p{margin:6px 0;color:var(--fraco)}
+a{color:var(--claro);overflow-wrap:anywhere}
+nav,.modos,.acoes{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+#conta input{flex:1;min-width:180px}
+button,input,.botao{font:inherit;color:var(--txt);border:1px solid var(--linha);border-radius:10px;background:var(--painel);padding:11px 14px;min-height:46px}
+button,.botao{cursor:pointer;text-decoration:none;transition:.2s}
+button:hover,.botao:hover{border-color:var(--claro)}
+button[aria-pressed=true],button.principal{background:var(--azul);border-color:var(--azul);font-weight:700}
+:focus-visible{outline:2px solid var(--claro);outline-offset:2px}
+form{display:flex;gap:8px;flex-wrap:wrap}
+input[type=search]{flex:1;min-width:200px}
+input[type=checkbox]{min-height:0;margin-right:8px}
+.varredura{height:2px;margin:10px 0;overflow:hidden}
+.ativo .varredura::after{content:"";display:block;width:35%;height:100%;background:var(--claro);box-shadow:0 0 14px var(--azul);animation:v 1s ease-in-out infinite alternate}
+@keyframes v{to{transform:translateX(186%)}}
+.indicadores{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.indicadores div{border-left:3px solid var(--azul);padding:4px 10px;color:var(--fraco);font-size:.85rem}
+.indicadores b{display:block;font-size:1.7rem;color:var(--txt)}
+.item{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--linha)}
+.item img{width:88px;height:88px;object-fit:cover;border-radius:8px;flex:none}
+.erro{color:#ffb4a8}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <h1>PROCURA ACHAR</h1>
+  <p>Encontre referências públicas, sempre com o link da fonte.</p>
+  <form id="conta">
+    <input type="email" id="email" placeholder="E-mail da conta" autocomplete="username" required>
+    <input type="password" id="senha" placeholder="Senha (mín. 6)" autocomplete="current-password" minlength="6" required>
+    <button value="entrar">Entrar</button><button value="criar">Criar conta</button>
+  </form>
+  <p id="quem" role="status"></p>
+  <button id="sair" hidden>Sair</button>
+  <nav>
+    <button data-tela="pesquisa" aria-pressed="true">Pesquisar</button>
+    <button data-tela="exposicao" aria-pressed="false">Minha exposição</button>
+    <button data-tela="historico" aria-pressed="false">Histórico</button>
+    <button data-tela="privacidade" aria-pressed="false">Status e privacidade</button>
+  </nav>
+</header>
+<main>
+  <section id="pesquisa">
+    <div class="modos" id="modos"></div>
+    <form id="form">
+      <input type="search" id="q" placeholder="Nome, apelido ou assunto" aria-label="Termo de pesquisa" maxlength="80" required>
+      <button class="principal">Pesquisar</button>
+    </form>
+  </section>
+
+  <section id="exposicao" hidden>
+    <h2>O que aparece sobre você?</h2>
+    <p>Pesquise seu próprio nome em todas as fontes. Com a conta conectada, o primeiro nome verificado fica fixo e recebe os alertas de exposição.</p>
+    <form id="formEu">
+      <input type="search" id="meu" placeholder="Seu nome ou apelido" aria-label="Seu nome ou apelido" maxlength="80" required>
+      <button class="principal">Verificar exposição</button>
+      <label style="width:100%"><input type="checkbox" required>Confirmo que estou pesquisando sobre mim.</label>
+    </form>
+    <p>Para saber se o seu e-mail apareceu em vazamentos, use o <a href="https://haveibeenpwned.com" target="_blank" rel="noopener">Have I Been Pwned</a>. O e-mail é digitado lá, não aqui.</p>
+    <p>Depois da busca: confira se os perfis são mesmo seus (há homônimos), apague contas antigas, ative a verificação em duas etapas e peça a remoção do que for indevido.</p>
+  </section>
+
+  <div id="area">
+    <div class="varredura"></div>
+    <p id="aviso" role="status"></p>
+    <div id="relatorio" hidden>
+      <div class="indicadores">
+        <div><b id="nTotal">0</b>resultados</div>
+        <div><b id="nCom">0</b>fontes com resultado</div>
+        <div><b id="nSem">0</b>sem resultado ou com falha</div>
+      </div>
+      <div class="acoes"><button id="exportar">Salvar relatório</button></div>
+      <div id="fontes"></div>
+      <h2>Continuar em buscadores e redes</h2>
+      <p>Estes links abrem a busca no próprio serviço. Os resultados deles não entram na contagem.</p>
+      <div class="acoes" id="links"></div>
+    </div>
+  </div>
+
+  <section id="historico" hidden>
+    <h2>Histórico neste aparelho</h2>
+    <div id="lista"></div>
+    <div class="acoes"><button id="limpar">Apagar histórico</button></div>
+  </section>
+
+  <section id="privacidade" hidden>
+    <h2>Teste das fontes</h2>
+    <p>Faz uma consulta real a cada serviço, a partir deste aparelho.</p>
+    <div class="acoes"><button id="testar">Testar fontes agora</button></div>
+    <div id="status" role="status"></div>
+    <h2>Limites de uso</h2>
+    <p>O PROCURA ACHAR consulta apenas dados públicos e não acessa contas privadas.</p>
+    <p>Buscas por CPF, telefone, e-mail ou endereço são bloqueadas, e esses padrões são ocultados dos textos exibidos. O filtro é automático e pode falhar, e ele não altera as páginas de origem.</p>
+    <p>Não use o site para perseguir, assediar ou expor pessoas. Sem login, o histórico fica no navegador; com login, no banco de dados da sua conta. Os termos pesquisados são enviados às fontes consultadas.</p>
+  </section>
+</main>
+<footer><p>Um nome igual não significa a mesma pessoa. Confirme sempre na fonte.</p></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="config.js"></script>
+<script>
+'use strict';
+const $ = s => document.querySelector(s);
+const enc = encodeURIComponent;
+const MODOS = {nome:'Nome ou apelido', perfis:'Redes sociais', sites:'Internet', imagens:'Imagens'};
+let modo = 'nome', atual = null, controle = null;
+
+/* ---------- Privacidade ---------- */
+const SENSIVEL = [
+  /\b\d{3}\.?\d{3}\.?\d{3}-?\d{2}\b/g,                 // CPF
+  /\b\d{2}\.\d{3}\.\d{3}\/\d{4}-\d{2}\b/g,             // CNPJ
+  /[\w.+-]+@[\w-]+\.[\w.]+/g,                          // e-mail
+  /(\+?55\s?)?\(?\b\d{2}\)?[\s-]?9?\d{4}[\s-]?\d{4}\b/g, // telefone
+  /\b\d{5}-\d{3}\b/g,                                  // CEP
+  /\b(rua|avenida|av\.|travessa|alameda)\s+[^,.;]{3,40},?\s*(n[º°.]?\s*)?\d+/gi // endereço
+];
+const ocultar = t => SENSIVEL.reduce((s, r) => s.replace(r, '[oculto]'), String(t || ''));
+const bloqueado = q => ocultar(q) !== q || /\d{9,}/.test(q.replace(/[\s.\-()\/]/g, '')) || /\d{7,}|\b(senha|cpf|rg|cart[ãa]o|endere[çc]o)\b/i.test(q);
+
+/* ---------- Fontes reais. Para integrar outra API, acrescente um item. ---------- */
+async function json(url, signal) {
+  const r = await fetch(url, {signal});
+  if (r.status === 403 || r.status === 429) throw new Error('limite de consultas atingido; aguarde alguns minutos');
+  if (!r.ok) throw new Error('o serviço respondeu com o código ' + r.status);
+  return r.json();
+}
+const motivoDe = e => e.name === 'AbortError' ? 'demorou mais de 15 segundos' : e instanceof TypeError ? 'não foi possível conectar ou ler a resposta' : e.message;
+const semTags = h => new DOMParser().parseFromString(h || '', 'text/html').body.textContent;
+
+const CFG = window.PA_CONFIG || {};
+const db = window.supabase && CFG.url && CFG.chave ? window.supabase.createClient(CFG.url, CFG.chave) : null;
+let usuario = null, meuNome = '';
+const servidor = fonte => async (q, signal) => {
+  if (!db) throw new Error('Supabase não configurado (arquivo config.js)');
+  const {data} = await db.auth.getSession();
+  if (!data.session) throw new Error('entre na sua conta para usar esta fonte');
+  const r = await fetch(CFG.url + '/functions/v1/buscar', {method:'POST', signal,
+    headers:{'Content-Type':'application/json', apikey:CFG.chave, Authorization:'Bearer ' + data.session.access_token},
+    body:JSON.stringify({fonte, q, eu: q.toLowerCase() === meuNome.toLowerCase()})});
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(d.erro || d.message || 'o backend respondeu com o código ' + r.status);
+  return d.itens;
+};
+
+const FONTES = [
+  {nome:'Web (Tavily)', modos:['nome','sites'], buscar:servidor('web')},
+  {nome:'Páginas de redes sociais (Tavily)', modos:['perfis'], buscar:servidor('redes')},
+  {nome:'YouTube', modos:['perfis'], buscar:servidor('youtube')},
+  {nome:'Publicações no Bluesky', modos:['perfis'], buscar:servidor('posts')},
+  {nome:'Wikipédia', modos:['nome','sites'], buscar: async (q, s) =>
+    (await json(`https://pt.wikipedia.org/w/api.php?action=query&list=search&srlimit=8&format=json&origin=*&srsearch=${enc(q)}`, s))
+    .query.search.map(x => ({titulo:x.title, url:'https://pt.wikipedia.org/?curid=' + x.pageid, texto:semTags(x.snippet)}))},
+  {nome:'Wikidata', modos:['nome'], buscar: async (q, s) =>
+    (await json(`https://www.wikidata.org/w/api.php?action=wbsearchentities&language=pt&uselang=pt&limit=8&format=json&origin=*&search=${enc(q)}`, s))
+    .search.map(x => ({titulo:x.label || x.id, url:'https://www.wikidata.org/wiki/' + x.id, texto:x.description}))},
+  {nome:'GitHub', modos:['nome','perfis'], buscar: async (q, s) =>
+    (await json(`https://api.github.com/search/users?per_page=8&q=${enc(q)}`, s))
+    .items.map(x => ({titulo:x.login, url:x.html_url, img:x.avatar_url, texto:'Perfil público'}))},
+  {nome:'Bluesky', modos:['nome','perfis'], buscar: async (q, s) =>
+    (await json(`https://public.api.bsky.app/xrpc/app.bsky.actor.searchActors?limit=8&q=${enc(q)}`, s))
+    .actors.map(x => ({titulo:x.displayName || x.handle, url:'https://bsky.app/profile/' + x.handle, img:x.avatar, texto:'@' + x.handle}))},
+  {nome:'Internet Archive', modos:['sites'], buscar: async (q, s) =>
+    (await json(`https://archive.org/advancedsearch.php?fl[]=identifier&fl[]=title&rows=8&output=json&q=${enc('"' + q.replace(/"/g, '') + '"')}`, s))
+    .response.docs.map(x => ({titulo:x.title || x.identifier, url:'https://archive.org/details/' + enc(x.identifier)}))},
+  {nome:'Hacker News (em inglês)', modos:['sites'], buscar: async (q, s) =>
+    (await json(`https://hn.algolia.com/api/v1/search?tags=story&hitsPerPage=8&query=${enc(q)}`, s))
+    .hits.map(x => ({titulo:x.title || 'Sem título', url:x.url || 'https://news.ycombinator.com/item?id=' + x.objectID}))},
+  {nome:'Wikimedia Commons', modos:['imagens','nome'], buscar: async (q, s) => {
+    const d = await json(`https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrnamespace=6&gsrlimit=8&prop=imageinfo&iiprop=url&iiurlwidth=240&format=json&origin=*&gsrsearch=${enc(q)}`, s);
+    return Object.values(d.query?.pages || {}).filter(x => x.imageinfo).map(x => ({titulo:x.title.replace(/^File:/, ''), url:x.imageinfo[0].descriptionurl, img:x.imageinfo[0].thumburl}));
+  }},
+  {nome:'Openverse', modos:['imagens'], buscar: async (q, s) =>
+    (await json(`https://api.openverse.org/v1/images/?page_size=8&q=${enc(q)}`, s))
+    .results.map(x => ({titulo:x.title || 'Imagem sem título', url:x.foreign_landing_url, img:x.thumbnail, texto:x.creator ? 'Autor: ' + x.creator : ''}))}
+];
+
+/* ---------- Interface ---------- */
+function el(tag, props = {}, ...filhos) {
+  const n = Object.assign(document.createElement(tag), props);
+  n.append(...filhos);
+  return n;
+}
+const link = (texto, url, classe = '') => el('a', {textContent:texto, href:/^https?:\/\//.test(url) ? url : '#', target:'_blank', rel:'noopener noreferrer', className:classe});
+
+function tela(id) {
+  ['pesquisa','exposicao','historico','privacidade'].forEach(t => $('#' + t).hidden = t !== id);
+  $('#area').hidden = !(id === 'pesquisa' || id === 'exposicao');
+  document.querySelectorAll('nav button').forEach(b => b.setAttribute('aria-pressed', b.dataset.tela === id));
+  if (id === 'historico') mostrarHistorico();
+}
+
+function linksExternos(q, m) {
+  const t = `"${q}"`;
+  const g = x => 'https://www.google.com/search?q=' + enc(x);
+  let l = [['Google', g(t)], ['Bing', 'https://www.bing.com/search?q=' + enc(t)], ['DuckDuckGo', 'https://duckduckgo.com/?q=' + enc(t)]];
+  if (m !== 'sites' && m !== 'imagens') ['instagram.com','facebook.com','linkedin.com/in','x.com','tiktok.com','youtube.com']
+    .forEach(d => l.push([d.split('.')[0], g(`${t} site:${d}`)]));
+  if (m === 'imagens' || m === 'todos') l.push(['Google Imagens', g(t) + '&tbm=isch'], ['Bing Imagens', 'https://www.bing.com/images/search?q=' + enc(t)]);
+  return l;
+}
+
+async function pesquisar(q, m) {
+  q = q.trim();
+  controle?.abort();
+  $('#relatorio').hidden = true;
+  $('#area').classList.remove('ativo');
+  if (q.length < 2) return $('#aviso').textContent = 'Digite pelo menos 2 caracteres.';
+  if (bloqueado(q)) return $('#aviso').textContent = 'Pesquisa bloqueada: não buscamos CPF, documentos, telefones, e-mails, endereços, senhas ou dados financeiros.';
+  const c = controle = new AbortController();
+  const limite = setTimeout(() => c.abort(), 15000);
+  $('#area').classList.add('ativo');
+  $('#aviso').textContent = `Pesquisando “${q}”…`;
+  const usadas = FONTES.filter(f => m === 'todos' || f.modos.includes(m));
+  const res = await Promise.all(usadas.map(async f => {
+    try {
+      const itens = (await f.buscar(q, c.signal)).map(i => ({...i, titulo:ocultar(i.titulo), texto:ocultar(i.texto)}));
+      return {nome:f.nome, itens};
+    } catch (e) {
+      return {nome:f.nome, itens:[], erro:motivoDe(e)};
+    }
+  }));
+  clearTimeout(limite);
+  if (controle !== c) return; // outra pesquisa começou
+  $('#area').classList.remove('ativo');
+  atual = {q, m, res, data:new Date().toLocaleString('pt-BR')};
+  mostrar();
+  salvar({q, m, data:atual.data, total:total(res)});
+}
+const total = res => res.reduce((n, f) => n + f.itens.length, 0);
+
+function mostrar() {
+  const {q, m, res} = atual, n = total(res);
+  const falhas = res.filter(f => f.erro).length;
+  $('#aviso').textContent = n ? `Pesquisa concluída para “${q}”.` :
+    falhas === res.length ? 'Nenhuma fonte respondeu. Verifique sua conexão e tente de novo.' :
+    `Nenhum resultado para “${q}” nas fontes que responderam. Tente outra grafia ou use os links abaixo.`;
+  $('#nTotal').textContent = n;
+  $('#nCom').textContent = res.filter(f => f.itens.length).length;
+  $('#nSem').textContent = res.filter(f => !f.itens.length).length;
+  $('#fontes').replaceChildren(...res.map(f => {
+    const sec = el('section', {}, el('h2', {textContent:`${f.nome} (${f.itens.length})`}));
+    if (!f.itens.length) sec.append(el('p', {className:f.erro ? 'erro' : '', textContent:f.erro ? 'Falha: ' + f.erro + '.' : 'Nada encontrado nesta fonte.'}));
+    f.itens.forEach(i => {
+      const corpo = el('div', {}, link(i.titulo, i.url), el('p', {textContent:i.texto || ''}));
+      if (i.alertas?.length) corpo.append(el('p', {className:'erro', textContent:'Possível exposição: ' + i.alertas.join(', ') + '. Confira na página.'}));
+      const linha = el('div', {className:'item'}, corpo);
+      if (i.img) linha.prepend(el('img', {src:i.img, alt:'', loading:'lazy', referrerPolicy:'no-referrer', onerror:e => e.target.remove()}));
+      sec.append(linha);
+    });
+    return sec;
+  }));
+  $('#links').replaceChildren(...linksExternos(q, m).map(([t, u]) => link(t, u, 'botao')));
+  $('#relatorio').hidden = false;
+}
+
+/* ---------- Relatório e histórico ---------- */
+$('#exportar').onclick = async () => {
+  const texto = [`PROCURA ACHAR: relatório de “${atual.q}” (${atual.data})`,
+    ...atual.res.map(f => `\n${f.nome}\n` + (f.itens.map(i => `- ${i.titulo}: ${i.url}`).join('\n') || (f.erro ? 'Falha: ' + f.erro : 'Sem resultados')))].join('\n');
+  const arq = new File([texto], 'relatorio-procura-achar.txt', {type:'text/plain'});
+  if (navigator.canShare?.({files:[arq]})) return navigator.share({files:[arq]}).catch(() => {});
+  const a = el('a', {href:URL.createObjectURL(arq), download:arq.name});
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+};
+const local = () => { try { return JSON.parse(localStorage.getItem('pa_hist')) || []; } catch { return []; } };
+async function ler() {
+  if (!usuario) return local();
+  const {data, error} = await db.from('historico').select('q,m,total,data').order('id', {ascending:false}).limit(30);
+  if (error) throw error;
+  return data;
+}
+async function salvar(h) {
+  if (usuario) {
+    const {error} = await db.from('historico').insert(h);
+    if (error) $('#aviso').textContent += ' Não foi possível salvar no histórico.';
+  } else try { localStorage.setItem('pa_hist', JSON.stringify([h, ...local()].slice(0, 30))); } catch {}
+}
+async function mostrarHistorico() {
+  let h;
+  try { h = await ler(); } catch { return $('#lista').replaceChildren(el('p', {className:'erro', textContent:'Não foi possível carregar o histórico.'})); }
+  $('#lista').replaceChildren(...(h.length ? h.map(x => el('div', {className:'item'},
+    el('button', {textContent:x.q, onclick:() => { tela('pesquisa'); $('#q').value = x.q; escolher(x.m === 'todos' ? 'nome' : x.m); pesquisar(x.q, x.m); }}),
+    el('p', {textContent:`${x.data}, ${x.total ? x.total + ' resultados' : 'sem resultados'}`}))) : [el('p', {textContent:'Nenhuma pesquisa ainda.'})]));
+}
+$('#limpar').onclick = async () => {
+  if (usuario) await db.from('historico').delete().eq('user_id', usuario.id);
+  else try { localStorage.removeItem('pa_hist'); } catch {}
+  mostrarHistorico();
+};
+
+/* ---------- Conta ---------- */
+async function sessaoMudou(sessao) {
+  usuario = sessao?.user || null;
+  $('#conta').hidden = !!usuario;
+  $('#sair').hidden = !usuario;
+  $('#quem').textContent = usuario ? 'Conta: ' + usuario.email : db ? 'Entre para usar a busca na web e nas redes.' : 'Backend não configurado: apenas as fontes abertas funcionam.';
+  meuNome = usuario ? (await db.from('perfil').select('nome').maybeSingle()).data?.nome || '' : '';
+  $('#meu').value = meuNome;
+  $('#meu').readOnly = !!meuNome;
+}
+$('#conta').onsubmit = async e => {
+  e.preventDefault();
+  if (!db) return $('#quem').textContent = 'Configure o config.js para ativar as contas.';
+  const dados = {email:$('#email').value, password:$('#senha').value};
+  const criar = e.submitter?.value === 'criar';
+  const {data, error} = criar ? await db.auth.signUp({...dados, options:{emailRedirectTo:location.href}}) : await db.auth.signInWithPassword(dados);
+  $('#senha').value = '';
+  if (error) $('#quem').textContent = 'Erro: ' + error.message;
+  else if (!data.session) $('#quem').textContent = 'Confirme o cadastro pelo link enviado ao seu e-mail.';
+};
+$('#sair').onclick = () => db.auth.signOut();
+// setTimeout evita travar o cliente de autenticação ao consultar o banco
+if (db) db.auth.onAuthStateChange((_, s) => setTimeout(() => sessaoMudou(s)));
+else sessaoMudou(null);
+
+/* ---------- Teste das fontes ---------- */
+$('#testar').onclick = async e => {
+  const botao = e.target;
+  botao.disabled = true;
+  $('#status').replaceChildren(el('p', {textContent:'Testando…'}));
+  const linhas = await Promise.all(FONTES.map(async f => {
+    const c = new AbortController(), t = setTimeout(() => c.abort(), 15000);
+    try {
+      const n = (await f.buscar('Brasil', c.signal)).length;
+      return el('p', {textContent:`${f.nome}: ${n ? 'funcionando, ' + n + ' resultados' : 'respondeu sem resultados'}`});
+    } catch (err) {
+      return el('p', {className:'erro', textContent:`${f.nome}: falha, ${motivoDe(err)}`});
+    } finally { clearTimeout(t); }
+  }));
+  $('#status').replaceChildren(...linhas);
+  botao.disabled = false;
+};
+
+/* ---------- Eventos ---------- */
+function escolher(m) {
+  modo = m;
+  document.querySelectorAll('#modos button').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === m));
+}
+Object.entries(MODOS).forEach(([m, t]) => {
+  const b = el('button', {type:'button', textContent:t, onclick:() => escolher(m)});
+  b.dataset.m = m;
+  $('#modos').append(b);
+});
+escolher('nome');
+document.querySelectorAll('nav button').forEach(b => b.onclick = () => {
+  controle?.abort(); controle = null;
+  $('#area').classList.remove('ativo'); $('#relatorio').hidden = true; $('#aviso').textContent = '';
+  tela(b.dataset.tela);
+});
+$('#form').onsubmit = e => { e.preventDefault(); $('#q').blur(); pesquisar($('#q').value, modo); };
+$('#formEu').onsubmit = async e => {
+  e.preventDefault(); $('#meu').blur();
+  const nome = $('#meu').value.trim();
+  if (usuario && !meuNome && nome.length > 2 && !bloqueado(nome)) {
+    const {error} = await db.from('perfil').insert({nome});
+    if (!error) { meuNome = nome; $('#meu').readOnly = true; }
+  }
+  pesquisar(nome, 'todos');
+};
+</script>
+</body>
+</html>
